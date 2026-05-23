@@ -8,7 +8,6 @@ We are building a personalised AI agent that is dialed into peoples goal, intere
 
 3- TELOS- This is a concept developed by Daniel Miessler. It is a method of articulating a person's personal context so that they, and AI, can better understand them and help them improve. We map Goals, Mission, Energy, Projects, Interest etc. To complete and make the AI understand the person.
 
-4- Another concept is Ideal State- The primary expression is the ISA (Ideal State Artifact). An ISA is similar to a software PRD: it captures what done looks like so you can build toward it. The difference is that an ISA is general — it works for any creative task, from design to art to philosophy to engineering to strategy. The system decomposes the ideal state into discrete ISCs (Ideal State Criteria). Through daily or weekly actions todos and actions recommended the state can be achieved.
 
 # WHere we are right now
 I have setup a VPS that I can use Hermes on. NONE of our groundwork has been setup yet about the project. Configured Telegram and our AI model (Claude and Kimi). 
