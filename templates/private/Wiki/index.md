@@ -1,3 +1,13 @@
 # Wiki index
 
-Every page in this folder, with a one-line summary.
+The big picture: [[overview]]
+
+## Entities
+
+## Concepts
+
+## Comparisons
+
+## Synthesis
+
+## Sources

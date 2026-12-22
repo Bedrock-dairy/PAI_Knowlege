@@ -14,6 +14,8 @@ from pathlib import Path
 
 QUESTIONS = Path(__file__).resolve().with_name("questions.md")
 TIDY_EVERY = 5
+TYPES = ("source", "entity", "concept", "comparison", "synthesis")
+CORE = 7  # after this many questions the agent is ready to use
 LINK = re.compile(r"\[\[([^\]|#]+)")
 CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 
@@ -83,6 +85,8 @@ def print_next(vault):
     if not left:
         print("INTAKE COMPLETE")
         return
+    if left[0] == CORE + 1:
+        print("CORE DONE: write the pages now. The other questions can follow one a day.\n")
     q = asked[left[0]]
     print(f"QUESTION {left[0]} of {len(asked)} ({q['title']})\n\n{q['question']}\n\nTip: {q['tip']}")
 
@@ -147,13 +151,13 @@ def add_source(vault, args):
             f"saved: {today()}\nsha256: {digest}\n---\n\n")
     target.write_text(head + text + "\n", encoding="utf-8")
     finish_input(vault, path)
-    log(vault, f"source | {args.title}")
-    print(f"Saved: {target.relative_to(vault)}")
+    log(vault, f"ingest | {args.title}")
+    print(f"Saved: {target.relative_to(vault)}\nNow write its summary page: Wiki/source-{target.stem[11:]}.md")
 
 
 def untidied(vault):
-    entries = re.findall(r"^## \[[\d-]+\] (source|tidy)\b", (vault / "Wiki" / "log.md").read_text(encoding="utf-8"), re.M)
-    return next((i for i, kind in enumerate(reversed(entries)) if kind == "tidy"), len(entries))
+    entries = re.findall(r"^## \[[\d-]+\] (ingest|lint)\b", (vault / "Wiki" / "log.md").read_text(encoding="utf-8"), re.M)
+    return next((i for i, kind in enumerate(reversed(entries)) if kind == "lint"), len(entries))
 
 
 # --- checks and history ---------------------------------------------------
@@ -183,16 +187,27 @@ def lint(vault):
             in_index = found
         else:
             linked |= found - {p.stem.lower()}
+    names = [p.stem.lower() for p in pages]
+    for name in sorted({n for n in names if names.count(n) > 1}):
+        problems.append(f"two pages share a name, so links to it are unclear: {name}")
+    headers = ""
     for p in pages:
-        if p.parent.name != "Wiki" or p.name in ("index.md", "log.md"):
+        if p.parent.name != "Wiki" or p.name in ("index.md", "log.md", "overview.md"):
             continue
         name = p.relative_to(vault).as_posix()
         if p.stem.lower() not in in_index:
             problems.append(f"not in Wiki/index.md: {name}")
         if p.stem.lower() not in linked:
             problems.append(f"no other page links here: {name}")
-        if not split_page(p.read_text(encoding="utf-8", errors="replace"))[0]:
-            problems.append(f"no page header: {name}")
+        head, body = split_page(p.read_text(encoding="utf-8", errors="replace"))
+        headers += head + "\n"
+        if field(head, "type") not in TYPES:
+            problems.append(f"page header needs a type ({', '.join(TYPES)}): {name}")
+        if len({raw.strip().lower() for raw in LINK.findall(CODE.sub("", body))} - {p.stem.lower()}) < 2:
+            problems.append(f"links to fewer than 2 pages: {name}")
+    for p in sources(vault):
+        if p.name not in headers:
+            problems.append(f"no page uses this source: {p.relative_to(vault).as_posix()}")
     return problems
 
 
@@ -203,7 +218,7 @@ def git(vault, *args):
 
 
 def save(vault, args):
-    log(vault, f"{'tidy' if args.tidied else 'change'} | {args.message}")
+    log(vault, f"{args.kind} | {args.message}")
     if (vault / ".git").exists():
         git(vault, "add", "-A")
         done = git(vault, "commit", "-q", "-m", args.message)
@@ -223,7 +238,7 @@ def main():
     parser = argparse.ArgumentParser(prog="vault", description=__doc__.split("\n")[0])
     parser.add_argument("--vault", help="vault folder (default: the one you are in)")
     sub = parser.add_subparsers(dest="command", required=True)
-    p = sub.add_parser("intake", help="the 14 TELOS questions")
+    p = sub.add_parser("intake", help="the TELOS questions")
     p.add_argument("action", choices=["next", "save", "skip", "show"])
     p.add_argument("number", nargs="?", type=int)
     p.add_argument("file", nargs="?")
@@ -234,7 +249,8 @@ def main():
     sub.add_parser("lint", help="check links and the index")
     p = sub.add_parser("save", help="log and keep a version")
     p.add_argument("message")
-    p.add_argument("--tidied", action="store_true", help="reset the tidy-up counter")
+    p.add_argument("--kind", choices=["change", "query", "lint"], default="change",
+                   help="query: an answer was filed; lint: a tidy-up was done")
     args = parser.parse_args()
     vault = find_vault(args.vault)
     if args.command == "intake":

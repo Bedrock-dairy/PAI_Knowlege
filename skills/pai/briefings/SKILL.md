@@ -11,7 +11,7 @@ metadata:
 # Briefings
 
 ## Choose the cadence
-Two jobs come installed but paused: `morning-brief` (weekdays 07:00) and `weekly-review` (Fridays 16:00). Match them to question 10 with the `cronjob_manage` tool:
+Two jobs come installed but paused: `morning-brief` (weekdays 07:00) and `weekly-review` (Fridays 16:00). Match them to question 12 with the `cronjob_manage` tool:
 
 | Answer | Do |
 |---|---|

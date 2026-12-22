@@ -40,12 +40,12 @@ class VaultTest(unittest.TestCase):
 
     def test_questions_match_the_pages(self):
         asked = vault.questions()
-        self.assertEqual(list(asked), list(range(1, 15)))
+        self.assertEqual(list(asked), list(range(1, 17)))
         for q in asked.values():
             for name in q["files"]:
                 self.assertTrue((self.vault / name).is_file(), name)
         used = {name for q in asked.values() for name in q["files"]}
-        self.assertEqual(len(used), 11)
+        self.assertEqual(len(used), 12)
 
     def test_new_vaults_are_clean(self):
         self.assertEqual(vault.lint(self.vault), [])
@@ -53,20 +53,20 @@ class VaultTest(unittest.TestCase):
         self.assertNotIn("{", (self.vault / "AGENTS.md").read_text(encoding="utf-8"))
 
     def test_intake_keeps_its_place(self):
-        self.assertIn("QUESTION 1 of 14", self.run_vault("intake", "next"))
-        for n in range(1, 14):
+        self.assertIn("QUESTION 1 of 16", self.run_vault("intake", "next"))
+        for n in range(1, 16):
             self.write("Inbox/answer.md", f"Antwoord {n} é")
-            self.assertIn(f"QUESTION {n + 1} of 14", self.run_vault("intake", "save", str(n), "Inbox/answer.md"))
+            self.assertIn(f"QUESTION {n + 1} of 16", self.run_vault("intake", "save", str(n), "Inbox/answer.md"))
         self.assertFalse((self.vault / "Inbox/answer.md").exists())
-        self.assertIn("INTAKE COMPLETE", self.run_vault("intake", "skip", "14"))
+        self.assertIn("INTAKE COMPLETE", self.run_vault("intake", "skip", "16"))
         shown = self.run_vault("intake", "show")
-        self.assertIn("Antwoord 13 é", shown)
+        self.assertIn("Antwoord 15 é", shown)
         self.assertIn("(no answer)", shown)
 
     def test_intake_refuses_bad_input(self):
         self.write("Inbox/answer.md", "  ")
         self.run_vault("intake", "save", "1", "Inbox/answer.md", ok=False)
-        self.run_vault("intake", "save", "15", "Inbox/answer.md", ok=False)
+        self.run_vault("intake", "save", "17", "Inbox/answer.md", ok=False)
         self.run_vault("intake", "save", "1", ok=False)
         self.run_vault("intake", "next", ok=False, where=self.root / "knowledge")
 
@@ -78,7 +78,7 @@ class VaultTest(unittest.TestCase):
         self.write("Inbox/source.md", "Text 0")
         self.assertIn("Already saved", self.run_vault("source", "Other", "Inbox/source.md"))
         self.assertIn("TIDY-UP DUE: 5", self.run_vault("save", "x"))
-        self.assertNotIn("TIDY-UP DUE", self.run_vault("save", "--tidied", "y"))
+        self.assertNotIn("TIDY-UP DUE", self.run_vault("save", "--kind", "lint", "y"))
 
     def test_source_outside_inbox_is_kept(self):
         outside = self.root / "report.md"
@@ -89,9 +89,27 @@ class VaultTest(unittest.TestCase):
     def test_lint_finds_problems(self):
         self.write("Wiki/alone.md", "No header, links to [[nowhere]] but not `[[code]]`")
         out = self.run_vault("lint", ok=False)
-        for text in ("[[nowhere]]", "not in Wiki/index.md", "no other page links", "no page header"):
+        for text in ("[[nowhere]]", "not in Wiki/index.md", "no other page links", "needs a type", "fewer than 2"):
             self.assertIn(text, out)
         self.assertNotIn("[[code]]", out)
+
+    def test_linked_wiki_passes(self):
+        self.write("Inbox/source.md", "Text")
+        out = self.run_vault("source", "Milk prices", "Inbox/source.md")
+        self.assertIn("Wiki/source-milk-prices.md", out)
+        self.assertIn("no page uses this source", self.run_vault("lint", ok=False))
+        name = next((self.vault / "Sources").glob("*.md")).name
+        self.write("Wiki/source-milk-prices.md",
+                   f"---\ntype: source\nsources: [Sources/{name}]\n---\n[[dairy]] [[overview|big picture]]")
+        self.write("Wiki/dairy.md", "---\ntype: concept\n---\n[[source-milk-prices]] [[overview]]")
+        self.write("Wiki/index.md", "[[dairy]] [[source-milk-prices]]")
+        self.assertIn("No problems.", self.run_vault("lint"))
+
+    def test_core_questions_come_first(self):
+        for n in range(1, 8):
+            out = self.run_vault("intake", "skip", str(n))
+        self.assertIn("CORE DONE", out)
+        self.assertNotIn("CORE DONE", self.run_vault("intake", "skip", "8"))
 
     def test_setup_again_keeps_notes(self):
         self.write("TELOS/02-Mission.md", "Mine")

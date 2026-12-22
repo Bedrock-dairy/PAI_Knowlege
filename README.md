@@ -8,13 +8,13 @@ It runs on [Hermes](https://github.com/NousResearch/hermes-agent) with any model
 
 | You send | It does |
 |---|---|
-| "start" | Asks the 14 TELOS questions one at a time, by text or voice note, then writes your 11 TELOS pages |
+| "start" | Asks 16 questions one at a time, by text or voice note, about your goals, strengths, weaknesses and business. It is ready to use after the first 7 |
 | "Save this for me" and a link | Files the source, updates your wiki, tells you the 3 points that matter for your goals |
 | "Add Sipho to the pipeline, call back Thursday" | Updates the team's pipeline |
 | "In the website repo, change the price to R450 and push it" | Edits the file, commits, pushes, sends the link |
 | "What should I do this week to hit goal 1?" | Answers from your goals, scorecard and pipeline |
 
-It can also send a morning brief on weekdays and a weekly review on Fridays. Both are off until you choose them in question 10.
+It can also send a morning brief on weekdays and a weekly review on Fridays. Both are off until you choose them in question 12.
 
 ## Install
 
@@ -57,7 +57,7 @@ PAI can use the whole computer, as the user that runs Hermes. Only your Telegram
 |---|---|
 | `SOUL.md` | Who PAI is and its ground rules |
 | `skills/pai/` | How it does each kind of work |
-| `tools/questions.md` | The 14 questions |
+| `tools/questions.md` | The 16 questions |
 | `cron/jobs.json` | The scheduled messages |
 | `config.yaml` | Safety settings. Used on first install only |
 | `templates/` | What new vaults start with |

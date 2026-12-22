@@ -2,7 +2,7 @@
 
 Sections for each page. Add a theme of your own when the answers call for it.
 
-## The 11 pages and their index
+## The 12 pages and their index
 
 | # | File | Sections to Synthesize |
 |---|------|----------------------|
@@ -18,6 +18,7 @@ Sections for each page. Add a theme of your own when the answers call for it.
 | 09 | `09-Communication.md` | How to talk to me (creative→reality loop), tone guide, how I talk to others, channel preferences |
 | 10 | `10-Interests.md` | Tier 1 (daily), Tier 2 (weekly), Tier 3 (monthly) — what to surface and why, feed inventory table |
 | 11 | `11-Tools.md` | Core tools table (tool/use case/integration/status), how PAI integrates per tool, tool wishlist |
+| 12 | `12-Strengths-Weaknesses.md` | Strengths with proof (real wins), weaknesses with the pattern and what it cost, how to use each strength on a goal, how PAI should call out each weakness |
 
 ## YAML Frontmatter (every page)
 

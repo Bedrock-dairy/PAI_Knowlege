@@ -5,7 +5,7 @@ The obsidian vault will play a massive role inside our operation as it will be t
 
 ## Important to note
 It will be seeded through 3 ways:
-1) Telos intake- The 14 questions questionnaire that will seed the TELOS vault.
+1) Telos intake- The 16 question intake that will seed the TELOS vault.
 2) Sources- Research and articles that the user requests. This is youtube links, article research
 3) Memory- Conversation that occur with Hermes and stores memory.
 

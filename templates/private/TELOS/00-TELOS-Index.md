@@ -16,3 +16,4 @@ tags: [telos]
 - [[09-Communication]]: 🔴 Sparse
 - [[10-Interests]]: 🔴 Sparse
 - [[11-Tools]]: 🔴 Sparse
+- [[12-Strengths-Weaknesses]]: 🔴 Sparse
