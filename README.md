@@ -24,8 +24,8 @@ You need [Hermes](https://github.com/NousResearch/hermes-agent) with a model set
 2. In Telegram, make a new bot with `@BotFather` for PAI, and get your numeric ID from `@userinfobot`.
 3. Install:
 
-       git clone https://github.com/raathnathan8-tech/PAI.git
-       cd PAI
+       git clone https://github.com/Bedrock-dairy/PAI_Knowlege.git
+       cd PAI_Knowlege
        ./pai setup --knowledge-base /path/to/google-drive/folder
 
    Mount the Drive folder first. Setup stops if it looks unmounted. Leave out `--knowledge-base` to start with a folder on the server.

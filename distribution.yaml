@@ -1,7 +1,7 @@
 name: pai
 version: 0.1.0
 description: "PAI: a personal agent for growth and business, built around your TELOS and a shared knowledge base"
-author: "raathnathan8-tech"
+author: "Bedrock-dairy"
 env_requires:
   - name: TELEGRAM_BOT_TOKEN
     description: "PAI's own bot token from @BotFather"
