@@ -160,7 +160,7 @@ def untidied(vault):
 
 def lint(vault):
     pages = [p for p in vault.rglob("*.md")
-             if not {".git", ".obsidian", "Inbox", "Sources"} & set(p.relative_to(vault).parts[:-1])
+             if not {".git", ".obsidian", "Inbox", "Sources", "Bot updates"} & set(p.relative_to(vault).parts[:-1])
              and p.name != "AGENTS.md"]
     targets = set()
     for p in pages + sources(vault):
@@ -171,7 +171,7 @@ def lint(vault):
     in_index = set()
     for p in pages:
         name = p.relative_to(vault).as_posix()
-        text = p.read_text(encoding="utf-8")
+        text = p.read_text(encoding="utf-8", errors="replace")
         found = set()
         for raw in LINK.findall(CODE.sub("", text)):
             link = raw.strip().rstrip("\\").strip().lower()
@@ -191,7 +191,7 @@ def lint(vault):
             problems.append(f"not in Wiki/index.md: {name}")
         if p.stem.lower() not in linked:
             problems.append(f"no other page links here: {name}")
-        if not split_page(p.read_text(encoding="utf-8"))[0]:
+        if not split_page(p.read_text(encoding="utf-8", errors="replace"))[0]:
             problems.append(f"no page header: {name}")
     return problems
 

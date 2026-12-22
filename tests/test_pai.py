@@ -104,6 +104,16 @@ class VaultTest(unittest.TestCase):
         log = subprocess.run(["git", "-C", self.vault, "log", "--format=%s"], capture_output=True, text=True).stdout
         self.assertEqual(log.split("\n")[0], "Mission changed")
 
+    def test_unmounted_drive_is_refused(self):
+        drive = self.root / "mount"
+        with self.assertRaises(SystemExit):
+            pai.require_mounted(drive, self.root)
+        drive.mkdir()
+        with self.assertRaises(SystemExit):
+            pai.require_mounted(drive, self.root)
+        (drive / "Plan.docx").touch()
+        pai.require_mounted(drive, self.root)
+
     def test_link_knowledge_base(self):
         drive = self.root / "drive"
         drive.mkdir()

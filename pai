@@ -82,9 +82,16 @@ def make_vault(template, target, paths, history):
         run(sys.executable, REPO / "tools" / "vault.py", "--vault", target, "save", "Vault created")
 
 
-def link(place, target):
+def require_mounted(target, local):
+    """An unmounted drive looks like a missing or empty folder on the server's own disk."""
     if not target.is_dir():
-        sys.exit(f"The knowledge base folder does not exist: {target}")
+        sys.exit(f"The knowledge base folder does not exist: {target}\nIs the drive mounted?")
+    if not any(target.iterdir()) and target.stat().st_dev == local.stat().st_dev:
+        sys.exit(f"{target} is empty and on this computer's own disk, so the drive is probably not mounted.\n"
+                 "Mount it and run this again. For a plain local folder, leave out --knowledge-base.")
+
+
+def link(place, target):
     if place.is_symlink():
         place.unlink()
     elif place.exists():
@@ -102,10 +109,13 @@ def setup(args):
 
     paths = {"private": data / "private", "knowledge": data / "knowledge-base",
              "projects": data / "projects", "repo": REPO}
+    shared = Path(args.knowledge_base).expanduser().resolve() if args.knowledge_base else None
     paths["projects"].mkdir(parents=True, exist_ok=True)
+    if shared or paths["knowledge"].is_symlink():
+        require_mounted(shared or paths["knowledge"].resolve(), data)
     make_vault("private", paths["private"], paths, history=True)
-    if args.knowledge_base:
-        link(paths["knowledge"], Path(args.knowledge_base).expanduser().resolve())
+    if shared:
+        link(paths["knowledge"], shared)
     # No git in the knowledge base: it is meant for a shared drive, which keeps its own versions.
     make_vault("knowledge-base", paths["knowledge"], paths, history=False)
     paths["private"].chmod(0o700)
@@ -159,6 +169,8 @@ def check(args):
         ("Telegram bot", TOKEN.fullmatch(env.get("TELEGRAM_BOT_TOKEN", "")), "run ./pai setup"),
         ("Only you can use it", env.get("TELEGRAM_ALLOWED_USERS", "").isdigit(), "run ./pai setup"),
         ("Private vault", (private / "Wiki" / "index.md").is_file(), "run ./pai setup"),
+        ("Knowledge base", (private.parent / "knowledge-base" / "Wiki" / "index.md").is_file(),
+         "check that the drive is mounted, then run ./pai setup"),
         ("GitHub sign-in", shutil.which("gh") and not run("gh", "auth", "status", check=False).returncode,
          "run `gh auth login`, then `gh auth setup-git`"),
     ]

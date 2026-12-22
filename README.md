@@ -28,7 +28,7 @@ You need [Hermes](https://github.com/NousResearch/hermes-agent) with a model set
        cd PAI
        ./pai setup --knowledge-base /path/to/google-drive/folder
 
-   Leave out `--knowledge-base` to start with a folder on the server.
+   Mount the Drive folder first. Setup stops if it looks unmounted. Leave out `--knowledge-base` to start with a folder on the server.
 4. Run `hermes gateway restart`, or `hermes gateway install` if it is not running yet.
 5. Text your PAI bot: `start`.
 
