@@ -1,10 +1,8 @@
-# TELOS Structured Page Template
+# TELOS pages
 
-This is the structure for the TELOS to create an individual fingerprint for each user. There will be 14 questions that will be collected and create different folders and understanding of each individual. Here is the Layout as base:
+Sections for each page. Add a theme of your own when the answers call for it.
 
-BUT IMPORTANT TO NOTE after processing it will be necessary to add common themes
-
-## Standard 11 Dimensions
+## The 11 pages and their index
 
 | # | File | Sections to Synthesize |
 |---|------|----------------------|
@@ -37,21 +35,15 @@ tags: [telos, dimension-name, relevant-tags]
 
 - Every page must link to at least 2 other TELOS pages
 - Common links: `[[00-TELOS-Index|TELOS Index]]`, `[[01-Identity|Identity]]`, `[[02-Mission|Mission]]`, `[[04-Goals|Goals]]`, `[[07-Projects|Projects]]`
-- Project names should be wikilinked: `[[Project Name]]`, `[[Company Name]]`
+- Link a project or company only when it has a page in `Wiki/`
 - Use `[[Page Name|Display Text]]` format for clean display
 
 
-## Processing Order
+## Status in the index
 
-1. Read `~/.hermes/pai-intakes/{user_id}.json`
-2. Group answers by TELOS dimension (Q1→Identity, Q3→Mission, Q4→Goals, etc.)
-3. For each dimension, synthesize raw answers into structured sections
-4. Infer sections not explicitly asked — e.g., "Energy Signature" from Q5a+Q5b
-5. Write all 11 files + index
-6. Add wikilinks
-7. Update index with status indicators (🟢 Populated / 🟡 Partial / 🔴 Sparse)
+Mark each page in `00-TELOS-Index.md`: 🟢 Populated, 🟡 Partial or 🔴 Sparse.
 
-# "Process, Don't Paste" Means
+## Process, do not paste
 
 **Bad (Q&A paste):**
 ```markdown
@@ -70,4 +62,4 @@ Software developer with a focus on AI infrastructure. Days split between coding 
 Gut-first, then think/strategize, then soundboard with trusted people...
 ```
 
-**Technique:** Processing is done at end of the intake form. Read all answers for a dimension, identify themes, group by theme, write coherent prose. The questions are scaffolding — invisible in the final page. 
+**Technique:** Read all answers for a dimension, identify themes, group by theme, write coherent prose. The questions are scaffolding — invisible in the final page.

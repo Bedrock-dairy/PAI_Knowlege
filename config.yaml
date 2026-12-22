@@ -1,0 +1,19 @@
+# PAI defaults. `./pai setup` fills in the model and the working folder.
+# `./pai update` keeps this file as it is on the server.
+approvals:
+  mode: manual        # risky commands ask in Telegram before they run
+  cron_mode: deny     # scheduled jobs never run risky commands
+  deny:               # never, even after a yes
+    - "git push*--force*"
+    - "git * push*--force*"
+    - "git push* -f*"
+    - "git * push* -f*"
+    - "git push* +*"
+    - "git * push* +*"
+    - "git push*--mirror*"
+    - "git * push*--mirror*"
+    - "git push*--delete*"
+    - "git * push*--delete*"
+    - "gh repo delete*"
+display:
+  tool_progress: new

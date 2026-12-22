@@ -1,5 +1,4 @@
-# Questions
-The questions and tips should be included in the telegram message when triggered.  The Files is just referenced for you to know where and how to ingest the questions. Because this is where you should store this for TELOS>
+# TELOS intake questions
 
 ## Pillar: Identity & Current State
 
@@ -8,7 +7,7 @@ The questions and tips should be included in the telegram message when triggered
 
 **Tip:** Be specific — your role, industry, daily reality. This anchors everything I do for you.
 
-**Files:** `TELOS/01-Identity.md`, `TELOS/09-History.md`
+**Files:** `TELOS/01-Identity.md`, `TELOS/08-History.md`
 
 ---
 
@@ -17,7 +16,7 @@ The questions and tips should be included in the telegram message when triggered
 
 **Tip:** These become your 'wiki entities.' When you say 'the deal' or 'the launch,' I'll know what you mean.
 
-**Files:** `TELOS/07-Projects.md`, `PAI/projects.md`
+**Files:** `TELOS/07-Projects.md`
 
 ---
 
@@ -28,7 +27,7 @@ The questions and tips should be included in the telegram message when triggered
 
 **Tip:** This is my North Star. Every suggestion I make gets checked against this vision.
 
-**Files:** `TELOS/03-Narratives.md`, `TELOS/04-Goals.md`
+**Files:** `TELOS/02-Mission.md`, `TELOS/04-Goals.md`
 
 ---
 
@@ -37,7 +36,7 @@ The questions and tips should be included in the telegram message when triggered
 
 **Tip:** These become your operational targets. I'll brief you on what moves these forward.
 
-**Files:** `TELOS/04-Goals.md`, `PAI/goals.md`
+**Files:** `TELOS/04-Goals.md`
 
 ---
 
@@ -50,7 +49,7 @@ The questions and tips should be included in the telegram message when triggered
 
 **Tip:** (b) is my delegation list — work you hate is work I should do. (a) is sacred — I'll protect those blocks.
 
-**Files:** `TELOS/05-Challenges.md`, `TELOS/06-Strategies.md`
+**Files:** `TELOS/03-Energy.md`, `TELOS/06-Strategies.md`
 
 ---
 
@@ -77,7 +76,7 @@ The questions and tips should be included in the telegram message when triggered
 
 **Tip:** This is the MOST important question. Each item becomes a capability I build for you.
 
-**Files:** `PAI/delegation.md`, `TELOS/06-Strategies.md`
+**Files:** `TELOS/06-Strategies.md`, `TELOS/05-Challenges.md`
 
 ---
 
@@ -103,7 +102,7 @@ The questions and tips should be included in the telegram message when triggered
 
 **Tip:** Tone mismatch is the #1 reason 'personalized' AI feels generic. Let's get this right.
 
-**Files:** `TELOS/01-Identity.md`, `PAI/voice.md`
+**Files:** `TELOS/09-Communication.md`
 
 ---
 
@@ -117,7 +116,7 @@ The questions and tips should be included in the telegram message when triggered
 
 **Tip:** Wrong cadence = uninstall. Right cadence = indispensable.
 
-**Files:** `PAI/cadence.md`
+**Files:** `TELOS/09-Communication.md`
 
 ---
 
@@ -128,7 +127,7 @@ The questions and tips should be included in the telegram message when triggered
 
 **Tip:** I'll set up Blogwatcher feeds for these. Specificity = quality briefings.
 
-**Files:** `TELOS/11-Interests.md`
+**Files:** `TELOS/10-Interests.md`
 
 ---
 
@@ -137,7 +136,7 @@ The questions and tips should be included in the telegram message when triggered
 
 **Tip:** This makes me feel human. I'll reference the right metaphors and remember 'you mentioned hiking.'
 
-**Files:** `TELOS/01-Identity.md`, `TELOS/09-History.md`
+**Files:** `TELOS/01-Identity.md`, `TELOS/08-History.md`, `TELOS/10-Interests.md`
 
 ---
 
@@ -146,7 +145,7 @@ The questions and tips should be included in the telegram message when triggered
 
 **Tip:** Notion vs. Apple Notes changes how I suggest workflows. Also tells me which integrations to build next.
 
-**Files:** `TELOS/13-Tools.md`
+**Files:** `TELOS/11-Tools.md`
 
 ---
 
@@ -159,28 +158,8 @@ The questions and tips should be included in the telegram message when triggered
 
 **Tip:** (a) is what 'working' looks like. (b) is safety — explicit boundaries beat implicit guessing.
 
-**Files:** `TELOS/12-Metrics.md`, `TELOS/01-Identity.md`
+**Files:** `TELOS/04-Goals.md`, `TELOS/01-Identity.md`
 
 
-These are all the questions. They will need to be done 1 by 1. The user will answer them through telegram. Either as text or as a voicenote. Then it should be processed to the Obsidian Vault TELOS. It is very important that memory of chats and progression is saved into the TELOS vault and relevant files so that progression is changed it can be saved as a whole.
-
-Your Personal AI is now configured with:
-✅ Identity & operating profile
-✅ 5-year vision & 12-month goals
-✅ Energy map & delegation list
-✅ Voice & cadence preferences
-✅ Knowledge tracking & interests
-
-📁 Everything saved to your Obsidian vault:
-   TELOS/01-Identity.md
-   TELOS/02-Mission.md
-   TELOS/03-Narratives.md
-   TELOS/04-Goals.md
-   ...and more
-
-# GOAL
-this is the backbone of each individual and will need to be placed and structured.
-
-
-
-
+Those are all 14. They are asked one at a time in Telegram, and the person can answer by text or voice note.
+`tools/vault.py intake` reads this file and keeps the place, so keep the `### Q<number>.`, `**Question:**`, `**Tip:**` and `**Files:**` lines in this form.

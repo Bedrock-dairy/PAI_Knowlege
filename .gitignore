@@ -1,0 +1,6 @@
+__pycache__/
+.env*
+# Vaults never belong in this repository
+/private/
+/knowledge-base/
+/projects/

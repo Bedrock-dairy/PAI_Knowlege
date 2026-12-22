@@ -1,3 +1,5 @@
+> This is the idea behind the second brain. How PAI does it in practice is in `skills/pai/second-brain/SKILL.md`, and the checks are in `tools/vault.py`.
+
 # Obsidian
 The obsidian vault will play a massive role inside our operation as it will be the central hub of Knowledge. The evergrowing and interlinked knowledge base of our PAI agent.
 

@@ -1,0 +1,20 @@
+{
+  "jobs": [
+    {
+      "id": "paimorning01",
+      "name": "morning-brief",
+      "schedule": "0 7 * * 1-5",
+      "deliver": "telegram",
+      "skills": ["briefings"],
+      "prompt": "Write today's morning brief. Follow the 'Morning brief' section of the briefings skill. Your final answer is sent to the person as it is."
+    },
+    {
+      "id": "paiweekly001",
+      "name": "weekly-review",
+      "schedule": "0 16 * * 5",
+      "deliver": "telegram",
+      "skills": ["briefings", "growth"],
+      "prompt": "Write this week's review. Follow the 'Weekly review' section of the briefings skill. Your final answer is sent to the person as it is."
+    }
+  ]
+}

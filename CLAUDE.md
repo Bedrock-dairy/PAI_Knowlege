@@ -1,3 +1,5 @@
+This repository is PAI, an agent installed on Hermes. Read README.md first. Skills are used by a small local model, so keep them short and explicit, and put bookkeeping in `tools/vault.py`. The repository is public: never add personal data. Run `python3 tests/test_pai.py` before you commit.
+
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
 Tradeoff: These guidelines bias toward caution over speed. For trivial tasks, use judgment.

@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Install and update PAI on a computer that already has Hermes.
+
+  ./pai setup     create the vaults and install the agent (safe to run again)
+  ./pai update    fetch the latest PAI, show what is new, and install it
+  ./pai check     show what is ready and what is missing
+"""
+import argparse
+import getpass
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent
+PROFILE = "pai"
+HERMES_ROOT = Path(os.environ.get("HERMES_HOME") or "~/.hermes").expanduser()
+if HERMES_ROOT.parent.name == "profiles":  # run by an agent, which has its own Hermes home
+    HERMES_ROOT = HERMES_ROOT.parent.parent
+HOME = HERMES_ROOT / "profiles" / PROFILE
+TOKEN = re.compile(r"\d+:[\w-]{30,}")
+
+
+def run(*command, check=True):
+    env = {**os.environ, "HERMES_HOME": str(HERMES_ROOT)}
+    try:
+        done = subprocess.run([str(c) for c in command], capture_output=True, text=True, env=env,
+                              stdin=subprocess.DEVNULL)
+    except FileNotFoundError:
+        sys.exit(f"{command[0]} is not installed, or not on your PATH.")
+    if check and done.returncode:
+        sys.exit(f"`{' '.join(map(str, command[:4]))}` failed:\n{(done.stderr or done.stdout).strip()}")
+    return done
+
+
+def hermes(*args, check=True):
+    return run("hermes", "-p", PROFILE, *args, check=check)
+
+
+def read_env():
+    path = HOME / ".env"
+    lines = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
+    return dict(line.split("=", 1) for line in lines if "=" in line and not line.lstrip().startswith("#"))
+
+
+def write_env(values):
+    path = HOME / ".env"
+    lines = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
+    lines = [line for line in lines if line.split("=", 1)[0].strip() not in values]
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines + [f"{k}={v}" for k, v in values.items()]) + "\n")
+    path.chmod(0o600)
+
+
+def ask(prompt, pattern, problem, secret=False):
+    while True:
+        value = (getpass.getpass if secret else input)(prompt).strip()
+        if re.fullmatch(pattern, value):
+            return value
+        print(problem)
+
+
+def make_vault(template, target, paths, history):
+    """Copy only what is missing, so running setup again never overwrites notes."""
+    for source in sorted((REPO / "templates" / template).rglob("*")):
+        new = target / source.relative_to(REPO / "templates" / template)
+        if source.is_dir():
+            new.mkdir(parents=True, exist_ok=True)
+        elif not new.exists():
+            new.parent.mkdir(parents=True, exist_ok=True)
+            text = source.read_text(encoding="utf-8")
+            if source.name == "AGENTS.md":
+                for key, value in paths.items():
+                    text = text.replace("{%s}" % key, str(value))
+            new.write_text(text, encoding="utf-8")
+    if history and not (target / ".git").exists():
+        run("git", "init", "-q", target)
+        run(sys.executable, REPO / "tools" / "vault.py", "--vault", target, "save", "Vault created")
+
+
+def link(place, target):
+    if not target.is_dir():
+        sys.exit(f"The knowledge base folder does not exist: {target}")
+    if place.is_symlink():
+        place.unlink()
+    elif place.exists():
+        sys.exit(f"{place} is already a folder. Move what is in it to {target}, delete the empty folder, and run this again.")
+    place.symlink_to(target, target_is_directory=True)
+
+
+def setup(args):
+    data = Path(args.folder).expanduser().resolve()
+    if data == REPO or REPO in data.parents:
+        sys.exit("Choose a folder outside this repository. It is public, and the vaults are private.")
+    model = json.loads(run("hermes", "config", "get", "model", "--json", check=False).stdout or "null")
+    if not isinstance(model, dict) or not model.get("default"):
+        sys.exit("Hermes has no model yet. Run `hermes model` first, then run this again.")
+
+    paths = {"private": data / "private", "knowledge": data / "knowledge-base",
+             "projects": data / "projects", "repo": REPO}
+    paths["projects"].mkdir(parents=True, exist_ok=True)
+    make_vault("private", paths["private"], paths, history=True)
+    if args.knowledge_base:
+        link(paths["knowledge"], Path(args.knowledge_base).expanduser().resolve())
+    # No git in the knowledge base: it is meant for a shared drive, which keeps its own versions.
+    make_vault("knowledge-base", paths["knowledge"], paths, history=False)
+    paths["private"].chmod(0o700)
+
+    if not HOME.is_dir():
+        run("hermes", "profile", "install", REPO, "--name", PROFILE, "--yes")
+    for key, value in model.items():
+        hermes("config", "set", f"model.{key}", value if isinstance(value, str) else json.dumps(value))
+    hermes("config", "set", "terminal.backend", "local")
+    hermes("config", "set", "terminal.cwd", paths["private"])
+
+    env = read_env()
+    if not TOKEN.fullmatch(env.get("TELEGRAM_BOT_TOKEN", "")):
+        print("Make a new bot for PAI with @BotFather. A token already used by another Hermes bot will not work here.")
+        env["TELEGRAM_BOT_TOKEN"] = ask("Bot token (hidden while you paste): ", TOKEN.pattern,
+                                        "That does not look like a bot token.", secret=True)
+    if not env.get("TELEGRAM_ALLOWED_USERS", "").isdigit():
+        env["TELEGRAM_ALLOWED_USERS"] = ask("Your numeric Telegram ID (ask @userinfobot): ", r"\d+",
+                                            "It should be digits only, not your username.")
+    user = env["TELEGRAM_ALLOWED_USERS"]
+    write_env({"TELEGRAM_BOT_TOKEN": env["TELEGRAM_BOT_TOKEN"], "TELEGRAM_ALLOWED_USERS": user,
+               "TELEGRAM_HOME_CHANNEL": env.get("TELEGRAM_HOME_CHANNEL") or user,
+               "OBSIDIAN_VAULT_PATH": paths["private"]})
+    print(f"\nPAI is installed. Vaults: {data}\nNext: run `hermes gateway restart`, then send your PAI bot: start\n")
+    check(args)
+
+
+def update(args):
+    if not HOME.is_dir():
+        sys.exit("PAI is not installed yet. Run `./pai setup`.")
+    if run("git", "-C", REPO, "status", "--porcelain", "--untracked-files=no").stdout:
+        sys.exit("This folder has changes that are not committed. Commit or undo them first.")
+    run("git", "-C", REPO, "fetch", "-q")
+    new = run("git", "-C", REPO, "log", "--format=%h %an: %s", "HEAD..@{upstream}").stdout.strip()
+    if new:
+        print(f"New changes:\n{new}\n\n{run('git', '-C', REPO, 'diff', '--stat', 'HEAD...@{upstream}').stdout}")
+        if not args.yes and input("Install them? [y/N] ").strip().lower() != "y":
+            sys.exit("Nothing changed.")
+        run("git", "-C", REPO, "merge", "-q", "--ff-only", "@{upstream}")
+    run("hermes", "profile", "update", PROFILE, "--yes")
+    print("PAI is up to date. Send /new to the bot to use the new version.")
+
+
+def check(args):
+    env = read_env()
+    get = lambda key: hermes("config", "get", key, check=False).stdout.strip() if HOME.is_dir() else ""
+    private = Path(get("terminal.cwd") or "/nonexistent")
+    rows = [
+        ("Agent installed", HOME.is_dir(), "run ./pai setup"),
+        ("Model", get("model.default"), "run `hermes model`, then ./pai setup"),
+        ("Telegram bot", TOKEN.fullmatch(env.get("TELEGRAM_BOT_TOKEN", "")), "run ./pai setup"),
+        ("Only you can use it", env.get("TELEGRAM_ALLOWED_USERS", "").isdigit(), "run ./pai setup"),
+        ("Private vault", (private / "Wiki" / "index.md").is_file(), "run ./pai setup"),
+        ("GitHub sign-in", shutil.which("gh") and not run("gh", "auth", "status", check=False).returncode,
+         "run `gh auth login`, then `gh auth setup-git`"),
+    ]
+    for name, good, fix in rows:
+        print(f"{'ok     ' if good else 'MISSING'}  {name}{'' if good else ': ' + fix}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("setup")
+    p.add_argument("--folder", default="~/PAI-data", help="where the vaults and projects go (default: ~/PAI-data)")
+    p.add_argument("--knowledge-base", metavar="FOLDER",
+                   help="existing folder for the team's knowledge base, such as a mounted Google Drive folder")
+    p.set_defaults(run=setup)
+    p = sub.add_parser("update")
+    p.add_argument("--yes", action="store_true", help="do not ask before installing")
+    p.set_defaults(run=update)
+    sub.add_parser("check").set_defaults(run=check)
+    args = parser.parse_args()
+    args.run(args)
+
+
+if __name__ == "__main__":
+    main()
